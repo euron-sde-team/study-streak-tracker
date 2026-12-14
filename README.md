@@ -37,6 +37,16 @@ Requires **Node.js ≥ 18**. No `npm install` needed — zero dependencies.
 3. The chart shows the last 7 days; the weekly total and best streak update live.
 4. Data lives in `data/tracker.json` — delete it to start fresh.
 
+## Screenshots
+
+| Light dashboard | Dark dashboard |
+| --- | --- |
+| ![dashboard](docs/assets/screenshots/01-dashboard.png) | ![dashboard dark](docs/assets/screenshots/02-dashboard-dark.png) |
+
+| Timer running |
+| --- |
+| ![timer](docs/assets/screenshots/03-timer-running.png) |
+
 ## API
 
 | Method | Path | Description |
