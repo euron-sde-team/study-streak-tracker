@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Streak Tracker — Pomodoro timer with daily streaks</title>
+  <link rel="stylesheet" href="/vendor/bulma.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>🔥</text></svg>">
+</head>
+<body>
+  <nav class="navbar is-fixed-top" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item" href="/">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <strong>Study Streak Tracker</strong>
+        </a>
+        <a role="button" class="navbar-burger" id="nav-burger" aria-label="menu">
+          <span></span><span></span><span></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="nav-menu">
+        <div class="navbar-end">
+          <a class="button is-ghost theme-toggle" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+            <span class="theme-icon"></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="section">
+      <div class="columns is-centered">
+        <div class="column is-two-thirds">
+
+          <!-- stats row -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-streak">0</div>
+              <div class="stat-label">day streak</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-longest">0</div>
+              <div class="stat-label">best streak</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-today">0</div>
+              <div class="stat-label">min today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-week">0</div>
+              <div class="stat-label">min this week</div>
+            </div>
+          </div>
+
+          <!-- timer card -->
+          <div class="box timer-box">
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-bg" cx="100" cy="100" r="88"/>
+                <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="88"/>
+              </svg>
+              <div class="timer-display">
+                <div class="timer-time" id="timer-time">25:00</div>
+                <div class="timer-mode" id="timer-mode">focus</div>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="button is-primary is-medium" id="btn-start">Start</button>
+              <button class="button is-medium" id="btn-reset">Reset</button>
+              <button class="button is-medium" id="btn-skip" title="Skip break">Skip</button>
+            </div>
+            <div class="goal-row">
+              <label class="goal-label" for="goal-input">Daily goal</label>
+              <div class="select is-small">
+                <select id="goal-input">
+                  <option value="15">15 min</option>
+                  <option value="25" selected>25 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                  <option value="90">90 min</option>
+                  <option value="120">120 min</option>
+                </select>
+              </div>
+              <span class="goal-progress" id="goal-progress">0 / 25 min</span>
+            </div>
+          </div>
+
+          <!-- weekly chart -->
+          <div class="box">
+            <h2 class="chart-title">This week</h2>
+            <div class="chart" id="chart" role="img" aria-label="Weekly study minutes bar chart"></div>
+          </div>
+
+          <!-- session log -->
+          <div class="box">
+            <div class="log-head">
+              <h2 class="chart-title">Sessions</h2>
+              <button class="button is-small" id="btn-log">Log a session</button>
+            </div>
+            <div id="session-log"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-root" id="toast-root"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
