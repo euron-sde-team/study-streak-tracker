@@ -62,13 +62,15 @@ Requires **Node.js ≥ 18**. No `npm install` needed — zero dependencies.
 
 ## 🖼️ Screenshots
 
-| Light dashboard | Dark dashboard |
-| --- | --- |
-| ![dashboard](docs/assets/screenshots/01-dashboard.png) | ![dashboard dark](docs/assets/screenshots/02-dashboard-dark.png) |
-
-| Timer running |
-| --- |
-| ![timer](docs/assets/screenshots/03-timer-running.png) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/01-dashboard.png" alt="Light-theme dashboard"><br><sub><b>Dashboard (light).</b> Pomodoro timer, streak counters, weekly chart and session log — in the light theme.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/02-dashboard-dark.png" alt="Dark-theme dashboard"><br><sub><b>Dashboard (dark).</b> One-click theme toggle switches to dark; the choice is remembered.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/03-timer-running.png" alt="Timer running"><br><sub><b>Timer running.</b> An animated progress ring counts down the focus session; completed pomodoros are logged automatically.</sub></td>
+  </tr>
+</table>
 
 ## 🔌 API
 
