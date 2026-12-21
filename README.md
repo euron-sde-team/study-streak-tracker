@@ -101,6 +101,13 @@ file, or network.
 
 Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+### Design decisions
+
+- **Zero dependencies** — Node's built-in `http` server, `node:test` runner, JSON-file store. No Express, no test framework, no database driver. The entire app fits in 7 files and runs with `npm start` alone.
+- **Injectable "today"** — streak logic lives in a pure, I/O-free module (`src/streaks.js`) with an injectable "today" parameter. Tests can simulate any date without mocking the clock.
+- **Client-side Pomodoro timer** — the timer runs entirely in the browser; no server polling, no WebSocket. The server only stores the day's completed sessions.
+- **JSON-file persistence** — `data/sessions.json` persists streaks and session history across restarts. No database setup needed; just delete the file to reset.
+
 <h3 align="center">Built with Euron Code</h3>
 
 <p align="center">This repository was built with <b><a href="https://euron.one/code-agent">Euron Code</a></b>, the terminal coding agent for Euron students — from the people who build these platforms. If you like how this repository is built, come and see what we build with it.</p>
