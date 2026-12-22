@@ -77,6 +77,9 @@ async function handleApi(req, res, url) {
     } catch {
       return sendJson(res, 400, { error: "invalid JSON body" });
     }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return sendJson(res, 400, { error: "request body must be a JSON object" });
+    }
     try {
       streaks.addSession(store.sessions, {
         minutes: body.minutes,

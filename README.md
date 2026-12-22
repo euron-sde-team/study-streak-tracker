@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e7490?style=flat"></a>
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-2ea44f?style=flat">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-15_passing-34d399?style=flat">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-21_passing-34d399?style=flat">
   <br>
   <a href="https://github.com/euron-sde-team/study-streak-tracker/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/study-streak-tracker?style=social&label=Star%20this%20repo"></a>
   <a href="https://github.com/euron-sde-team/study-streak-tracker/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/study-streak-tracker?style=flat&color=0891b2"></a>
@@ -84,7 +84,7 @@ Requires **Node.js ≥ 18**. No `npm install` needed — zero dependencies.
 ## 🧪 Tests
 
 ```bash
-npm test    # 15 unit tests (node --test)
+npm test    # 21 unit tests (node --test)
 ```
 
 Covers streak math (month boundaries, same-day sums, yesterday-alive rule,

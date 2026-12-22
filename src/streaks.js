@@ -4,7 +4,7 @@
 
 /** "YYYY-MM-DD" in local time. */
 function dateKey(d = new Date()) {
-  const y = d.getFullYear();
+  const y = String(d.getFullYear()).padStart(4, "0");
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
@@ -17,10 +17,26 @@ function addDays(key, n) {
   return dateKey(d);
 }
 
+/**
+ * True if `key` is a real calendar day written as YYYY-MM-DD (so "2026-02-31",
+ * "yesterday" and 5 all fail). Checks the round-trip because Date rolls
+ * overflows forward (Feb 31 -> Mar 3).
+ */
+function isValidDateKey(key) {
+  if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y, m, d] = key.split("-").map(Number);
+  const parsed = parseKey(key);
+  return parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d;
+}
+
 /** Parse "YYYY-MM-DD" into a local-midnight Date. */
 function parseKey(key) {
   const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, m - 1, d);
+  // setFullYear, not the constructor: new Date(y, ...) maps years 0-99 to 1900+y.
+  const date = new Date();
+  date.setFullYear(y, m - 1, d);
+  date.setHours(0, 0, 0, 0);
+  return date;
 }
 
 /** Keys for the 7 days ending on `endKey` (inclusive), oldest first. */
@@ -38,12 +54,16 @@ function lastSevenDays(endKey) {
  * Mutates and returns the array.
  */
 function addSession(sessions, { minutes = 25, label = "", date } = {}) {
-  if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 600) {
-    throw new Error("minutes must be between 1 and 600");
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
+    throw new Error("minutes must be an integer between 1 and 600");
+  }
+  const entryDate = date === undefined || date === null || date === "" ? dateKey() : date;
+  if (!isValidDateKey(entryDate)) {
+    throw new Error("date must be a real calendar date in YYYY-MM-DD format");
   }
   const entry = {
-    date: date || dateKey(),
-    minutes: Math.round(minutes),
+    date: entryDate,
+    minutes,
     label: String(label || "").slice(0, 80),
   };
   sessions.push(entry);
@@ -96,10 +116,14 @@ function longestStreak(sessions, goalMinutes, todayKey = dateKey()) {
   return best;
 }
 
-/** Map of dateKey -> total minutes for that day. */
+/** Map of dateKey -> total minutes for that day.
+ * Entries written before input validation existed (bad dates, non-positive
+ * or non-integer minutes) are skipped rather than crashing the stats. */
 function totalsByDate(sessions) {
   const totals = new Map();
   for (const s of sessions) {
+    if (!s || typeof s !== "object" || !isValidDateKey(s.date)) continue;
+    if (!Number.isInteger(s.minutes) || s.minutes <= 0) continue;
     totals.set(s.date, (totals.get(s.date) || 0) + s.minutes);
   }
   return totals;
@@ -127,6 +151,7 @@ function weeklyTotal(chart) {
 }
 
 module.exports = {
+  isValidDateKey,
   dateKey,
   addDays,
   parseKey,
