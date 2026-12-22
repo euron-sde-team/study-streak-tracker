@@ -34,8 +34,8 @@ module`), on `PORT` (default **3720**).
 | File | Responsibility |
 |------|----------------|
 | `server.js` | The whole backend in one file: JSON API routing, static-file serving with a path-traversal guard, 64 KB body cap, and the `statsPayload` builder that composes store + streak math into one response. Exports `{server, store, streaks}` for tests. |
-| `src/store.js` | `createStore(file)` — tiny JSON-file store: `goalMinutes` accessor (default 25), `sessions` array, `save()`, `replaceSessions()`; corrupt/missing file starts fresh. |
-| `src/streaks.js` | Pure, no-I/O logic: local-date helpers (`dateKey`, `addDays`, `parseKey`, `lastSevenDays`), session validation (`addSession` 1–600 min, `removeSession`), `currentStreak` (alive-until-midnight rule), `longestStreak`, `totalsByDate`, `weeklyChart`, `weeklyTotal`. |
+| `src/store.js` | `createStore(file)` — tiny JSON-file store: `goalMinutes` accessor (default 25), `sessions` array, `save()`, `replaceSessions()`; corrupt/missing file starts fresh, and entries with bad dates/minutes saved before validation existed are dropped on load. |
+| `src/streaks.js` | Pure, no-I/O logic: local-date helpers (`dateKey`, `addDays`, `parseKey`, `lastSevenDays`, `isValidDateKey`), session validation (`addSession` integer 1–600 min and real YYYY-MM-DD date, `removeSession`), `currentStreak` (alive-until-midnight rule), `longestStreak`, `totalsByDate` (skips invalid entries), `weeklyChart`, `weeklyTotal`. |
 | `public/index.html` | SPA markup: dashboard, timer with progress ring, session log, goal control. |
 | `public/app.js` | Frontend logic: the Pomodoro countdown (25/5, start/pause/reset/skip) that POSTs a session on focus completion, `GET /api/stats` rendering (streak, chart, totals), manual add/delete sessions, theme toggle persisted in `localStorage`. |
 | `public/style.css` | Hand-written CSS incl. the animated progress ring and dark theme. |
@@ -69,7 +69,7 @@ from one shape:
 | Method | Path | Behaviour |
 |--------|------|-----------|
 | `GET` | `/api/stats` | `{goalMinutes, todayMinutes, currentStreak, longestStreak, weeklyTotal, week[], sessions[]}` — sessions newest-first, each carrying its `index` for deletion. |
-| `POST` | `/api/sessions` | `{minutes, label?, date?}` — validated 1–600 min (400 otherwise), appended + saved, returns fresh stats (201). |
+| `POST` | `/api/sessions` | `{minutes, label?, date?}` — validated: integer 1–600 min, and `date` if given must be a real calendar day in YYYY-MM-DD (400 otherwise, nothing saved), appended + saved, returns fresh stats (201). |
 | `DELETE` | `/api/sessions/:index` | Removes the session at that index (400 if out of range), returns fresh stats. |
 | `PUT` | `/api/goal` | `{goalMinutes}` integer 1–480 (400 otherwise), persisted, returns fresh stats. |
 
@@ -93,7 +93,7 @@ from one shape:
 
 ## Testing strategy
 
-`npm test` → `node --test test/*.test.js` (**15 tests**), no dependencies and
+`npm test` → `node --test test/*.test.js` (**21 tests**), no dependencies and
 **no network**: `server.js` exports its `server` object, so tests bind it to an
 ephemeral port (`listen(0)` on 127.0.0.1) and point the store at an isolated
 temp file per run.

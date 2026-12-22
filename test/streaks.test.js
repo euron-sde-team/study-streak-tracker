@@ -20,6 +20,52 @@ test("addSession validates minutes", () => {
   assert.strictEqual(list.length, 1);
 });
 
+test("addSession rejects non-integer minutes (0.3 must not become a 0-minute session)", () => {
+  const list = [];
+  assert.throws(() => streaks.addSession(list, { minutes: 0.3 }), /integer/);
+  assert.throws(() => streaks.addSession(list, { minutes: 25.5 }), /integer/);
+  assert.throws(() => streaks.addSession(list, { minutes: "25" }), /integer/);
+  assert.strictEqual(list.length, 0);
+});
+
+test("addSession validates date is a real calendar day", () => {
+  const list = [];
+  for (const bad of [5, "yesterday", "2026-02-31", "2026-02-29", "2026-13-01", "2026-12-32", "15/12/2026", "2026-1-5", {}, []]) {
+    assert.throws(() => streaks.addSession(list, { minutes: 25, date: bad }), /YYYY-MM-DD/, String(bad));
+  }
+  assert.strictEqual(list.length, 0);
+  streaks.addSession(list, { minutes: 25, date: "2024-02-29" }); // leap day
+  streaks.addSession(list, { minutes: 25 }); // omitted date defaults to today
+  assert.strictEqual(list.length, 2);
+});
+
+test("isValidDateKey accepts only real YYYY-MM-DD days", () => {
+  assert.strictEqual(streaks.isValidDateKey("2026-12-15"), true);
+  assert.strictEqual(streaks.isValidDateKey("2024-02-29"), true);
+  assert.strictEqual(streaks.isValidDateKey("2026-02-31"), false);
+  assert.strictEqual(streaks.isValidDateKey("2026-02-29"), false);
+  assert.strictEqual(streaks.isValidDateKey("yesterday"), false);
+  assert.strictEqual(streaks.isValidDateKey(5), false);
+  assert.strictEqual(streaks.isValidDateKey("2026-12-15T00:00:00"), false);
+});
+
+test("stats math ignores legacy bad entries instead of crashing", () => {
+  const s = [
+    { date: 5, minutes: 30 },
+    { date: "2026-02-31", minutes: 25 },
+    { date: "yesterday", minutes: 25 },
+    { date: "2026-12-15", minutes: 0 },
+    { date: "2026-12-15", minutes: 25 },
+    null,
+    "garbage",
+  ];
+  assert.strictEqual(streaks.currentStreak(s, 25, "2026-12-15"), 1);
+  assert.strictEqual(streaks.longestStreak(s, 25, "2026-12-15"), 1);
+  const chart = streaks.weeklyChart(s, "2026-12-15");
+  assert.strictEqual(chart[6].minutes, 25);
+  assert.strictEqual(streaks.weeklyTotal(chart), 25);
+});
+
 test("addSession caps label length", () => {
   const list = [];
   streaks.addSession(list, { minutes: 25, label: "x".repeat(200), date: "2026-12-15" });
