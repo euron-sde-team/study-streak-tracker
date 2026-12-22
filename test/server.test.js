@@ -140,6 +140,7 @@ test("store: bad entries in an existing tracker.json are dropped on load", () =>
   );
 
   const loaded = createStore(file);
+  assert.ok(fs.readFileSync(`${file}.bak`, "utf8").includes("2026-02-31"), "the original file is kept");
   assert.strictEqual(loaded.sessions.length, 1);
   assert.strictEqual(loaded.sessions[0].label, "kept");
   // ...and the cleaned data feeds the stats math without crashing.

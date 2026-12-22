@@ -15,7 +15,8 @@ function createStore(file) {
 
   // Entries saved before input validation existed can crash the streak math
   // (e.g. date: 5, or "2026-02-31"). Drop them on load so stats work again;
-  // the next save() persists the cleaned file. Valid sessions are untouched.
+  // the original is kept as <file>.bak
+  // and the next save() persists the cleaned file. Valid sessions are untouched.
   if (Array.isArray(data.sessions)) {
     const { isValidDateKey } = require("./streaks");
     const kept = data.sessions.filter(
@@ -23,7 +24,15 @@ function createStore(file) {
         s && typeof s === "object" && isValidDateKey(s.date) &&
         Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes <= 600,
     );
-    if (kept.length !== data.sessions.length) data.sessions = kept;
+    if (kept.length !== data.sessions.length) {
+      // Keep the original file: dropped entries can still be repaired by hand.
+      try {
+        fs.copyFileSync(file, `${file}.bak`, fs.constants.COPYFILE_EXCL);
+      } catch {
+        // a backup is already there, or the folder is read-only
+      }
+      data.sessions = kept;
+    }
   }
 
   function save() {
